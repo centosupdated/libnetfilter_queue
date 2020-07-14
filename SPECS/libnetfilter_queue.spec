@@ -2,14 +2,17 @@
 
 Name:           libnetfilter_queue
 Version:        1.0.4
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Netfilter queue userspace library
 Group:          System Environment/Libraries
 # Most files say GPLv2+, one says v2 only.
 License:        GPLv2
 URL:            http://netfilter.org
 Source0:        http://netfilter.org/projects/%{name}/files/%{name}-%{version}.tar.bz2
+Source1:        fixmanpages.sh
 BuildRoot:      %{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
+
+Patch1:         0001-configure-add-with-without-doxygen-switch.patch
 
 BuildRequires:  libnfnetlink-devel >= %{libnfnetlink}, pkgconfig, kernel-headers
 BuildRequires:  autoconf, automake, libtool, libmnl-devel >= 1.0.3
@@ -35,10 +38,11 @@ deprecates the old ip_queue / libipq mechanism.
 libnetfilter_queue has been previously known as libnfnetlink_queue.
 
 %prep
-%setup -q
+%autosetup -p1
+install -m0755 %{SOURCE1} .
 
 %build
-%configure --disable-static
+%configure --disable-static --without-doxygen
 make %{?_smp_mflags}
 
 %install
@@ -65,6 +69,10 @@ rm -rf $RPM_BUILD_ROOT
 %{_libdir}/pkgconfig/%{name}.pc
 
 %changelog
+* Mon Jun 08 2020 Phil Sutter <psutter@redhat.com> - 1.0.4-3
+- Add missing fixmanpages.sh script
+- Allow for and explicitly disable doxygen docs
+
 * Fri Jun 05 2020 Phil Sutter <psutter@redhat.com> - 1.0.4-2
 - No need to drop internal.h, it is no longer installed.
 
